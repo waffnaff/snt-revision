@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <title>Révision SNT</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #111827;
+            --surface: #1f2937;
+            --surface-soft: #374151;
+            --text: #f9fafb;
+            --muted: #cbd5e1;
+            --primary: #60a5fa;
+            --primary-strong: #2563eb;
+            --success: #22c55e;
+            --error: #ef4444;
+            --border: rgba(148, 163, 184, 0.22);
+            --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        body.light {
+            color-scheme: light;
+            --background: #f4f7fb;
+            --surface: #ffffff;
+            --surface-soft: #eef2f7;
+            --text: #172033;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-strong: #1d4ed8;
+            --border: rgba(100, 116, 139, 0.18);
+            --shadow: 0 16px 40px rgba(30, 64, 175, 0.10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 72px;
+            padding: 12px 24px;
+            border-bottom: 1px solid var(--border);
+            background: color-mix(in srgb, var(--background) 92%, transparent);
+            backdrop-filter: blur(16px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--primary-strong);
+            color: #ffffff;
+            font-size: 20px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-button,
+        .primary-button,
+        .tab-button,
+        .answer-button,
+        .nav-button {
+            border: 0;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .icon-button {
+            min-height: 42px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .icon-button:hover,
+        .nav-button:hover,
+        .answer-button:hover,
+        .primary-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .icon-button:focus-visible,
+        .tab-button:focus-visible,
+        .nav-button:focus-visible,
+        .answer-button:focus-visible,
+        .primary-button:focus-visible,
+        .flashcard:focus-visible {
+            outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
+            outline-offset: 3px;
+        }
+
+        main {
+            width: min(920px, calc(100% - 32px));
+            margin: 28px auto 48px;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            max-width: 420px;
+            margin: 0 auto 24px;
+            padding: 5px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface);
+        }
+
+        .tab-button {
+            min-height: 44px;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 750;
+        }
+
+        .tab-button.active {
+            background: var(--primary-strong);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.24);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: appear 0.22s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 8px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--surface-soft);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            border-radius: inherit;
+            background: var(--primary);
+            transition: width 0.35s ease;
+        }
+
+        .progress-text {
+            min-width: 74px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .flashcard {
+            width: 100%;
+            max-width: 680px;
+            height: 360px;
+            margin: 0 auto;
+            border: 0;
+            padding: 0;
+            background: transparent;
+            perspective: 1200px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            display: block;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.58s cubic-bezier(0.2, 0.75, 0.25, 1);
+        }
+
+        .flashcard.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 18px;
+            overflow: visible;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            backface-visibility: hidden;
+            text-align: center;
+        }
+
+        .card-face.back {
+            background: var(--primary-strong);
+            color: #ffffff;
+            transform: rotateY(180deg);
+        }
+
+        .card-label {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            opacity: 0.72;
+            text-transform: uppercase;
+        }
+
+        .card-content {
+            display: block;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+            white-space: normal;
+            overflow-wrap: normal;
+            word-break: normal;
+            line-height: 1.25;
+            font-size: clamp(24px, 4vw, 38px);
+            font-weight: 780;
+        }
+
+        .card-hint {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .card-face.back .card-hint {
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        .flashcard-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .nav-button,
+        .primary-button {
+            min-height: 48px;
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 800;
+        }
+
+        .nav-button {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .primary-button {
+            background: var(--primary-strong);
+            color: #ffffff;
+        }
+
+        .quiz-card {
+            max-width: 680px;
+            margin: 0 auto;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: clamp(22px, 5vw, 40px);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .quiz-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .quiz-question {
+            margin: 0 0 24px;
+            font-size: clamp(22px, 4vw, 32px);
+            line-height: 1.25;
+        }
+
+        .answers {
+            display: grid;
+            gap: 12px;
+        }
+
+        .answer-button {
+            width: 100%;
+            min-height: 56px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            background: var(--surface-soft);
+            color: var(--text);
+            text-align: left;
+            font-weight: 700;
+        }
+
+        .answer-button.correct {
+            border-color: var(--success);
+            background: color-mix(in srgb, var(--success) 18%, var(--surface));
+        }
+
+        .answer-button.incorrect {
+            border-color: var(--error);
+            background: color-mix(in srgb, var(--error) 16%, var(--surface));
+        }
+
+        .answer-button:disabled {
+            cursor: default;
+        }
+
+        .quiz-footer {
+            display: flex;
+            justify-content: flex-end;
+            min-height: 48px;
+            margin-top: 18px;
+        }
+
+        .quiz-result {
+            text-align: center;
+        }
+
+        .quiz-result h2 {
+            margin: 8px 0;
+            font-size: clamp(28px, 6vw, 44px);
+        }
+
+        .quiz-result p {
+            margin: 8px 0 24px;
+            color: var(--muted);
+        }
+
+        @media (max-width: 640px) {
+            .app-header {
+                min-height: 64px;
+                padding: 10px 16px;
+            }
+
+            .brand-name {
+                display: none;
+            }
+
+            main {
+                width: min(100% - 20px, 920px);
+                margin-top: 18px;
+            }
+
+            .flashcard {
+                height: 300px;
+            }
+
+            .card-face {
+                border-radius: 18px;
+                padding: 24px 18px;
+            }
+
+            .flashcard-controls {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .flashcard-controls .primary-button {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="brand" aria-label="Révision SNT">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span class="brand-name">Révision SNT</span>
+        </div>
+
+        <div class="header-actions">
+            <button class="icon-button" id="themeButton" type="button" aria-label="Activer le mode clair">
+                <span id="themeIcon" aria-hidden="true">☀️</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <nav class="tabs" aria-label="Modes de révision">
+            <button class="tab-button active" id="flashcardsTab" type="button" aria-selected="true">
+                Cartes
+            </button>
+            <button class="tab-button" id="quizTab" type="button" aria-selected="false">
+                Quiz
+            </button>
+        </nav>
+
+        <section class="section active" id="flashcardsSection" aria-labelledby="flashcardsTab">
+            <div class="progress-row">
+                <div class="progress-track" role="progressbar" aria-label="Progression des cartes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="progress-bar" id="cardProgressBar"></div>
+                </div>
+                <span class="progress-text" id="cardProgressText">1 / 20</span>
+            </div>
+
+            <button class="flashcard" id="flashcard" type="button" aria-label="Retourner la carte">
+                <span class="card-inner">
+                    <span class="card-face front">
+                        <span class="card-label">Question</span>
+                        <span class="card-content" id="cardQuestion"></span>
+                        <span class="card-hint">Cliquer pour retourner</span>
+                    </span>
+                    <span class="card-face back">
+                        <span class="card-label">Réponse</span>
+                        <span class="card-content" id="cardAnswer"></span>
+                        <span class="card-hint">Cliquer pour retourner</span>
+                    </span>
+                </span>
+            </button>
+
+            <div class="flashcard-controls">
+                <button class="nav-button" id="previousCard" type="button">← Précédente</button>
+                <button class="nav-button" id="nextCard" type="button">Suivante →</button>
+                <button class="primary-button" id="shuffleCards" type="button">🔀 Mélanger les cartes</button>
+            </div>
+        </section>
+
+        <section class="section" id="quizSection" aria-labelledby="quizTab">
+            <div class="progress-row">
+                <div class="progress-track" role="progressbar" aria-label="Progression du quiz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="progress-bar" id="quizProgressBar"></div>
+                </div>
+                <span class="progress-text" id="quizProgressText">0 / 5</span>
+            </div>
+
+            <article class="quiz-card" id="quizCard">
+                <div class="quiz-meta">
+                    <span id="quizNumber">Question 1</span>
+                    <span id="quizScore">Score : 0</span>
+                </div>
+                <h1 class="quiz-question" id="quizQuestion"></h1>
+                <div class="answers" id="quizAnswers"></div>
+                <div class="quiz-footer">
+                    <button class="primary-button" id="nextQuestion" type="button" hidden>Question suivante</button>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        const cards = [
+            { question: "Qui a créé le Web ?", answer: "Tim Berners-Lee, en 1989." },
+            { question: "Qu’est-ce que l’hypertexte ?", answer: "Des documents reliés entre eux par des liens." },
+            { question: "Qui a popularisé l’hypertexte ?", answer: "Ted Nelson." },
+            { question: "Qu’était Xanadu ?", answer: "Le projet d’hypertexte imaginé par Ted Nelson." },
+            { question: "Qu’est-ce que Mosaic ?", answer: "Un navigateur Web graphique sorti en 1993." },
+            { question: "Qui a créé JavaScript ?", answer: "Brendan Eich, en 1995." },
+            { question: "Pourquoi JavaScript a-t-il été créé ?", answer: "Pour rendre les pages Web interactives." },
+            { question: "Qu’est-ce qu’Internet ?", answer: "Un réseau mondial qui transporte des données." },
+            { question: "Qu’est-ce que le Web ?", answer: "Un service utilisant Internet pour accéder à des pages." },
+            { question: "Que signifie l’erreur 404 Not Found ?", answer: "La ressource demandée est introuvable." },
+            { question: "Que signifie 200 OK ?", answer: "La page a été trouvée avec succès." },
+            { question: "À quoi sert le HTML ?", answer: "À structurer le contenu d’une page Web." },
+            { question: "À quoi sert le CSS ?", answer: "À gérer la présentation et la mise en page." },
+            { question: "À quoi sert JavaScript ?", answer: "À ajouter de l’interactivité aux pages." },
+            { question: "À quoi sert l’attribut href ?", answer: "Il indique la destination d’un lien." },
+            { question: "À quoi sert l’attribut src ?", answer: "Il indique la source d’une image ou d’un autre média." },
+            { question: "À quoi sert HTTPS ?", answer: "À chiffrer les communications avec le site." },
+            { question: "Que signifie le L dans LFiZ+ ?", answer: "Libellé." },
+            { question: "Que signifie le F dans LFiZ+ ?", answer: "Format." },
+            { question: "Que signifie le Z dans LFiZ+ ?", answer: "Zones rouges." }
+        ];
+
+        const quiz = [
+            {
+                question: "Qui a créé le Web ?",
+                answers: ["Ted Nelson", "Tim Berners-Lee", "Brendan Eich"],
+                correct: 1
+            },
+            {
+                question: "Que signifie l’erreur 404 ?",
+                answers: ["Page trouvée", "Page introuvable", "Serveur sécurisé"],
+                correct: 1
+            },
+            {
+                question: "À quoi sert le CSS ?",
+                answers: ["À structurer", "À gérer l’apparence", "À stocker des données"],
+                correct: 1
+            },
+            {
+                question: "Qui a créé JavaScript ?",
+                answers: ["Brendan Eich", "Bill Gates", "Tim Berners-Lee"],
+                correct: 0
+            },
+            {
+                question: "À quoi sert HTTPS ?",
+                answers: ["À chiffrer les communications", "À créer des sites", "À stocker des fichiers"],
+                correct: 0
+            }
+        ];
+
+        const flashcardsTab = document.getElementById("flashcardsTab");
+        const quizTab = document.getElementById("quizTab");
+        const flashcardsSection = document.getElementById("flashcardsSection");
+        const quizSection = document.getElementById("quizSection");
+        const flashcard = document.getElementById("flashcard");
+        const cardQuestion = document.getElementById("cardQuestion");
+        const cardAnswer = document.getElementById("cardAnswer");
+        const cardProgressBar = document.getElementById("cardProgressBar");
+        const cardProgressText = document.getElementById("cardProgressText");
+        const themeButton = document.getElementById("themeButton");
+        const themeIcon = document.getElementById("themeIcon");
+
+        let cardIndex = 0;
+        let quizIndex = 0;
+        let quizScore = 0;
+        let answerLocked = false;
+
+        function showTab(tabName) {
+            const showFlashcards = tabName === "flashcards";
+
+            flashcardsTab.classList.toggle("active", showFlashcards);
+            quizTab.classList.toggle("active", !showFlashcards);
+            flashcardsTab.setAttribute("aria-selected", String(showFlashcards));
+            quizTab.setAttribute("aria-selected", String(!showFlashcards));
+            flashcardsSection.classList.toggle("active", showFlashcards);
+            quizSection.classList.toggle("active", !showFlashcards);
+        }
+
+        function updateCard() {
+            flashcard.classList.remove("flipped");
+            cardQuestion.textContent = cards[cardIndex].question;
+            cardAnswer.textContent = cards[cardIndex].answer;
+
+            const progress = ((cardIndex + 1) / cards.length) * 100;
+            cardProgressBar.style.width = `${progress}%`;
+            cardProgressText.textContent = `${cardIndex + 1} / ${cards.length}`;
+            document.querySelector("#flashcardsSection .progress-track")
+                .setAttribute("aria-valuenow", String(progress));
+        }
+
+        function shuffleCards() {
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+            cardIndex = 0;
+            updateCard();
+        }
+
+        function applyTheme(theme) {
+            const isLight = theme === "light";
+            document.body.classList.toggle("light", isLight);
+            themeIcon.textContent = isLight ? "🌙" : "☀️";
+            themeButton.setAttribute(
+                "aria-label",
+                isLight ? "Activer le mode sombre" : "Activer le mode clair"
+            );
+            document.querySelector('meta[name="theme-color"]').setAttribute(
+                "content",
+                isLight ? "#f4f7fb" : "#111827"
+            );
+        }
+
+        function renderQuestion() {
+            answerLocked = false;
+            const item = quiz[quizIndex];
+
+            document.getElementById("quizNumber").textContent =
+                `Question ${quizIndex + 1} sur ${quiz.length}`;
+            document.getElementById("quizScore").textContent = `Score : ${quizScore}`;
+            document.getElementById("quizQuestion").textContent = item.question;
+            document.getElementById("nextQuestion").hidden = true;
+            document.getElementById("quizProgressText").textContent =
+                `${quizIndex} / ${quiz.length}`;
+
+            const progress = (quizIndex / quiz.length) * 100;
+            document.getElementById("quizProgressBar").style.width = `${progress}%`;
+            document.querySelector("#quizSection .progress-track")
+                .setAttribute("aria-valuenow", String(progress));
+
+            const answers = document.getElementById("quizAnswers");
+            answers.replaceChildren();
+
+            item.answers.forEach((answer, index) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "answer-button";
+                button.textContent = answer;
+                button.addEventListener("click", () => answerQuestion(index));
+                answers.appendChild(button);
+            });
+        }
+
+        function answerQuestion(selectedIndex) {
+            if (answerLocked) return;
+            answerLocked = true;
+
+            const item = quiz[quizIndex];
+            const answerButtons = [...document.querySelectorAll(".answer-button")];
+
+            answerButtons.forEach((button, index) => {
+                button.disabled = true;
+                if (index === item.correct) {
+                    button.classList.add("correct");
+                } else if (index === selectedIndex) {
+                    button.classList.add("incorrect");
+                }
+            });
+
+            if (selectedIndex === item.correct) {
+                quizScore++;
+            }
+
+            document.getElementById("quizScore").textContent = `Score : ${quizScore}`;
+            const answeredProgress = ((quizIndex + 1) / quiz.length) * 100;
+            document.getElementById("quizProgressBar").style.width = `${answeredProgress}%`;
+            document.getElementById("quizProgressText").textContent =
+                `${quizIndex + 1} / ${quiz.length}`;
+            document.querySelector("#quizSection .progress-track")
+                .setAttribute("aria-valuenow", String(answeredProgress));
+            document.getElementById("nextQuestion").hidden = false;
+            document.getElementById("nextQuestion").textContent =
+                quizIndex === quiz.length - 1 ? "Afficher le résultat" : "Question suivante";
+        }
+
+        function showQuizResult() {
+            const quizCard = document.getElementById("quizCard");
+            const percentage = Math.round((quizScore / quiz.length) * 100);
+            quizCard.innerHTML = `
+                <div class="quiz-result">
+                    <span class="card-label">Résultat</span>
+                    <h2>${quizScore} / ${quiz.length}</h2>
+                    <p>Vous avez obtenu ${percentage} % de bonnes réponses.</p>
+                    <button class="primary-button" id="restartQuiz" type="button">Recommencer le quiz</button>
+                </div>
+            `;
+
+            document.getElementById("quizProgressBar").style.width = "100%";
+            document.getElementById("quizProgressText").textContent =
+                `${quiz.length} / ${quiz.length}`;
+            document.querySelector("#quizSection .progress-track")
+                .setAttribute("aria-valuenow", "100");
+
+            document.getElementById("restartQuiz").addEventListener("click", restartQuiz);
+        }
+
+        function restartQuiz() {
+            quizIndex = 0;
+            quizScore = 0;
+            location.reload();
+        }
+
+        flashcardsTab.addEventListener("click", () => showTab("flashcards"));
+        quizTab.addEventListener("click", () => showTab("quiz"));
+        flashcard.addEventListener("click", () => flashcard.classList.toggle("flipped"));
+
+        document.getElementById("previousCard").addEventListener("click", () => {
+            cardIndex = (cardIndex - 1 + cards.length) % cards.length;
+            updateCard();
+        });
+
+        document.getElementById("nextCard").addEventListener("click", () => {
+            cardIndex = (cardIndex + 1) % cards.length;
+            updateCard();
+        });
+
+        document.getElementById("shuffleCards").addEventListener("click", shuffleCards);
+
+        themeButton.addEventListener("click", () => {
+            const nextTheme = document.body.classList.contains("light") ? "dark" : "light";
+            applyTheme(nextTheme);
+            localStorage.setItem("theme", nextTheme);
+        });
+
+        document.getElementById("nextQuestion").addEventListener("click", () => {
+            if (quizIndex === quiz.length - 1) {
+                showQuizResult();
+                return;
+            }
+            quizIndex++;
+            renderQuestion();
+        });
+
+        const savedTheme = localStorage.getItem("theme");
+        const preferredTheme = savedTheme ||
+            (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+
+        applyTheme(preferredTheme);
+        updateCard();
+        renderQuestion();
+    </script>
+</body>
+</html>
